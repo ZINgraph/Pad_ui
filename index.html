@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound.Pad_</title>
+
+<style>
+  body {
+    margin: 0;
+    background: white;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .title {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .title h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+
+  .title p {
+    margin: 5px 0 20px;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  .grid {
+    width: 85vw;
+    max-width: 400px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: #eaeaea;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* capa de iluminación */
+  .cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.45);
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  .cell.active::after {
+    opacity: 1;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="title">
+  <h1>Sound.Pad_</h1>
+  <p>sound on ♪</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const grid = document.getElementById("grid");
+
+// sonidos disponibles (se repiten)
+const sounds = [
+  "note01.mp3",
+  "note02.mp3",
+  "note03.mp3",
+  "note04.mp3",
+  "note05.mp3",
+  "note06.mp3",
+  "note07.mp3"
+];
+
+// crear 15 pads
+for (let i = 0; i < 15; i++) {
+  const cell = document.createElement("div");
+  cell.classList.add("cell");
+
+  // color suave random
+  cell.style.background = `hsl(${Math.random()*360}, 50%, 85%)`;
+
+  const audio = new Audio(`sonidos/${sounds[i % sounds.length]}`);
+
+  let isHolding = false;
+
+  // activar visual
+  const activate = () => cell.classList.add("active");
+  const deactivate = () => cell.classList.remove("active");
+
+  // TAP
+  cell.addEventListener("click", () => {
+    audio.currentTime = 0;
+    audio.play();
+  });
+
+  // HOLD (mantener)
+  cell.addEventListener("mousedown", () => {
+    isHolding = true;
+    audio.currentTime = 0;
+    audio.play();
+  });
+
+  cell.addEventListener("mouseup", () => {
+    if (isHolding) {
+      audio.pause();
+      audio.currentTime = 0;
+      isHolding = false;
+    }
+  });
+
+  cell.addEventListener("mouseleave", () => {
+    audio.pause();
+    audio.currentTime = 0;
+    deactivate();
+  });
+
+  // TOUCH (mobile)
+  cell.addEventListener("touchstart", (e) => {
+    activate();
+    audio.currentTime = 0;
+    audio.play();
+  });
+
+  cell.addEventListener("touchend", () => {
+    audio.pause();
+    audio.currentTime = 0;
+    deactivate();
+  });
+
+  // deslizar (hover táctil)
+  document.addEventListener("touchmove", (e) => {
+    const touch = e.touches[0];
+    const el = document.elementFromPoint(touch.clientX, touch.clientY);
+
+    document.querySelectorAll(".cell").forEach(c => c.classList.remove("active"));
+
+    if (el && el.classList.contains("cell")) {
+      el.classList.add("active");
+    }
+  });
+
+  // hover desktop
+  cell.addEventListener("mouseenter", activate);
+  cell.addEventListener("mouseleave", deactivate);
+
+  grid.appendChild(cell);
+}
+</script>
+
+</body>
+</html>
